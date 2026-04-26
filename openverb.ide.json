@@ -1,0 +1,1316 @@
+{
+  "namespace": "openverb.ide",
+  "version": "0.1.0",
+  "description": "IDE verbs for AI-native coding environments. Covers file operations, editor control, git, terminal, preview, diagnostics, dependencies, testing, database, security, search, refactoring, collaboration, scaffolding, and audit.",
+  "verbs": [
+    {
+      "name": "create_file",
+      "category": "file",
+      "description": "Create a new file at the specified path with optional content.",
+      "params": {
+        "path": { "type": "string", "description": "Relative path to the file to create.", "required": true },
+        "content": { "type": "string", "description": "Initial file content.", "required": false },
+        "overwrite": { "type": "boolean", "description": "Overwrite if file already exists.", "required": false }
+      },
+      "returns": {
+        "path": { "type": "string", "description": "Path of the created file." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "read_file",
+      "category": "file",
+      "description": "Read the contents of a file.",
+      "params": {
+        "path": { "type": "string", "description": "Relative path to the file to read.", "required": true }
+      },
+      "returns": {
+        "content": { "type": "string", "description": "File contents." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "update_file",
+      "category": "file",
+      "description": "Replace the entire content of an existing file.",
+      "params": {
+        "path": { "type": "string", "description": "Relative path to the file.", "required": true },
+        "content": { "type": "string", "description": "New file content.", "required": true }
+      },
+      "returns": {
+        "path": { "type": "string", "description": "Path of the updated file." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "delete_file",
+      "category": "file",
+      "description": "Permanently delete a file from the project.",
+      "params": {
+        "path": { "type": "string", "description": "Relative path to the file to delete.", "required": true }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether the file was deleted." }
+      },
+      "destructive": true,
+      "requires_confirmation": true
+    },
+    {
+      "name": "rename_file",
+      "category": "file",
+      "description": "Rename a file without moving it to a different directory.",
+      "params": {
+        "path": { "type": "string", "description": "Current file path.", "required": true },
+        "name": { "type": "string", "description": "New filename (without directory).", "required": true }
+      },
+      "returns": {
+        "path": { "type": "string", "description": "New path of the renamed file." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "move_file",
+      "category": "file",
+      "description": "Move a file to a new location.",
+      "params": {
+        "from": { "type": "string", "description": "Source path.", "required": true },
+        "to": { "type": "string", "description": "Destination path.", "required": true }
+      },
+      "returns": {
+        "path": { "type": "string", "description": "New path of the moved file." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "copy_file",
+      "category": "file",
+      "description": "Copy a file to a new location.",
+      "params": {
+        "from": { "type": "string", "description": "Source path.", "required": true },
+        "to": { "type": "string", "description": "Destination path.", "required": true }
+      },
+      "returns": {
+        "path": { "type": "string", "description": "Path of the copied file." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "create_folder",
+      "category": "file",
+      "description": "Create a new directory (including intermediate directories).",
+      "params": {
+        "path": { "type": "string", "description": "Relative path of the folder to create.", "required": true }
+      },
+      "returns": {
+        "path": { "type": "string", "description": "Path of the created folder." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "delete_folder",
+      "category": "file",
+      "description": "Delete a folder and optionally all its contents.",
+      "params": {
+        "path": { "type": "string", "description": "Relative path of the folder.", "required": true },
+        "recursive": { "type": "boolean", "description": "Delete contents recursively.", "required": false }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether the folder was deleted." }
+      },
+      "destructive": true,
+      "requires_confirmation": true
+    },
+    {
+      "name": "rename_path",
+      "category": "file",
+      "description": "Rename or move any file or folder.",
+      "params": {
+        "from": { "type": "string", "description": "Current path.", "required": true },
+        "to": { "type": "string", "description": "New path.", "required": true }
+      },
+      "returns": {
+        "path": { "type": "string", "description": "New path." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "list_tree",
+      "category": "file",
+      "description": "List all files and folders in a directory tree.",
+      "params": {
+        "path": { "type": "string", "description": "Root path to list from.", "required": false },
+        "depth": { "type": "number", "description": "Max depth to recurse (-1 = unlimited).", "required": false }
+      },
+      "returns": {
+        "tree": { "type": "array<object>", "description": "File tree entries." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "apply_patch",
+      "category": "file",
+      "description": "Apply a unified diff patch to a file.",
+      "params": {
+        "path": { "type": "string", "description": "Target file path.", "required": true },
+        "patch": { "type": "string", "description": "Unified diff patch string.", "required": true }
+      },
+      "returns": {
+        "path": { "type": "string", "description": "Path of the patched file." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "generate_project_structure",
+      "category": "file",
+      "description": "Generate multiple files and folders from a structured definition.",
+      "params": {
+        "files": { "type": "array<object>", "description": "Array of { path, content } objects to create.", "required": true },
+        "projectName": { "type": "string", "description": "Optional project name.", "required": false }
+      },
+      "returns": {
+        "created": { "type": "array<string>", "description": "List of created file paths." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "open_file",
+      "category": "editor",
+      "description": "Open a file in the editor.",
+      "params": {
+        "path": { "type": "string", "description": "File path to open.", "required": true }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether the file was opened." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "close_file",
+      "category": "editor",
+      "description": "Close a file tab in the editor.",
+      "params": {
+        "path": { "type": "string", "description": "File path to close.", "required": true },
+        "save": { "type": "boolean", "description": "Save before closing.", "required": false }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether the file was closed." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "focus_file",
+      "category": "editor",
+      "description": "Bring a file into focus in the editor.",
+      "params": {
+        "path": { "type": "string", "description": "File path to focus.", "required": true }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether focus was set." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "show_diff",
+      "category": "editor",
+      "description": "Show a diff between two versions of content in the editor.",
+      "params": {
+        "path": { "type": "string", "description": "File path.", "required": true },
+        "original": { "type": "string", "description": "Original content.", "required": true },
+        "modified": { "type": "string", "description": "Modified content.", "required": true },
+        "title": { "type": "string", "description": "Diff title label.", "required": false }
+      },
+      "returns": {
+        "diffId": { "type": "string", "description": "ID of the shown diff, for accept/reject." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "accept_diff",
+      "category": "editor",
+      "description": "Accept a pending diff and apply it to the file.",
+      "params": {
+        "path": { "type": "string", "description": "File path.", "required": true },
+        "diffId": { "type": "string", "description": "ID of the diff to accept.", "required": false }
+      },
+      "returns": {
+        "path": { "type": "string", "description": "Path of the accepted file." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "reject_diff",
+      "category": "editor",
+      "description": "Reject a pending diff, restoring the original.",
+      "params": {
+        "path": { "type": "string", "description": "File path.", "required": true },
+        "diffId": { "type": "string", "description": "ID of the diff to reject.", "required": false }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether the diff was rejected." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "preview_diff",
+      "category": "editor",
+      "description": "Preview what a set of changes would look like before applying.",
+      "params": {
+        "changes": { "type": "array<object>", "description": "Array of { path, content } changes to preview.", "required": true }
+      },
+      "returns": {
+        "diffs": { "type": "array<object>", "description": "Diff previews for each change." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "get_active_file",
+      "category": "editor",
+      "description": "Get the currently active file path and cursor position.",
+      "params": {},
+      "returns": {
+        "path": { "type": "string", "description": "Active file path." },
+        "line": { "type": "number", "description": "Current cursor line." },
+        "column": { "type": "number", "description": "Current cursor column." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "get_editor_state",
+      "category": "editor",
+      "description": "Get full editor state including open files and active file.",
+      "params": {},
+      "returns": {
+        "activeFile": { "type": "string", "description": "Currently active file path." },
+        "openFiles": { "type": "array<string>", "description": "All open file paths." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "scroll_to_line",
+      "category": "editor",
+      "description": "Scroll the editor to a specific line.",
+      "params": {
+        "path": { "type": "string", "description": "File path.", "required": true },
+        "line": { "type": "number", "description": "Line number (1-indexed).", "required": true }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether the scroll was performed." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "select_range",
+      "category": "editor",
+      "description": "Select a range of text in a file.",
+      "params": {
+        "path": { "type": "string", "description": "File path.", "required": true },
+        "startLine": { "type": "number", "description": "Start line (1-indexed).", "required": true },
+        "endLine": { "type": "number", "description": "End line (1-indexed).", "required": true },
+        "startColumn": { "type": "number", "description": "Start column.", "required": false },
+        "endColumn": { "type": "number", "description": "End column.", "required": false }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether selection was set." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "create_project",
+      "category": "project",
+      "description": "Create a new project with optional template.",
+      "params": {
+        "name": { "type": "string", "description": "Project name.", "required": true },
+        "template": { "type": "string", "description": "Template to use (e.g. nextjs, vite-react).", "required": false },
+        "description": { "type": "string", "description": "Project description.", "required": false }
+      },
+      "returns": {
+        "projectId": { "type": "string", "description": "ID of the created project." },
+        "path": { "type": "string", "description": "Path of the created project." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "export_project",
+      "category": "project",
+      "description": "Export the project as a ZIP archive.",
+      "params": {
+        "format": { "type": "string", "description": "Export format (zip or tar.gz).", "required": false },
+        "includeDependencies": { "type": "boolean", "description": "Include node_modules.", "required": false }
+      },
+      "returns": {
+        "url": { "type": "string", "description": "Download URL for the exported archive." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "clone_repo",
+      "category": "project",
+      "description": "Clone a git repository as a new project.",
+      "params": {
+        "url": { "type": "string", "description": "Repository URL.", "required": true },
+        "branch": { "type": "string", "description": "Branch to checkout.", "required": false },
+        "name": { "type": "string", "description": "Local project name.", "required": false }
+      },
+      "returns": {
+        "projectId": { "type": "string", "description": "ID of the cloned project." },
+        "path": { "type": "string", "description": "Local path of the cloned project." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "restore_session",
+      "category": "project",
+      "description": "Restore a previous editor session.",
+      "params": {
+        "sessionId": { "type": "string", "description": "Session ID to restore.", "required": false }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether the session was restored." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "init_repo",
+      "category": "git",
+      "description": "Initialize a new git repository.",
+      "params": {
+        "path": { "type": "string", "description": "Path to init git in.", "required": false }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether the repo was initialized." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "stage_file",
+      "category": "git",
+      "description": "Stage a file for commit.",
+      "params": {
+        "path": { "type": "string", "description": "File path to stage.", "required": true }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether the file was staged." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "stage_all",
+      "category": "git",
+      "description": "Stage all changed files.",
+      "params": {},
+      "returns": {
+        "staged": { "type": "array<string>", "description": "List of staged file paths." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "commit_changes",
+      "category": "git",
+      "description": "Commit staged changes with a message.",
+      "params": {
+        "message": { "type": "string", "description": "Commit message.", "required": true },
+        "author": { "type": "string", "description": "Author name/email override.", "required": false }
+      },
+      "returns": {
+        "sha": { "type": "string", "description": "Commit SHA." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "create_branch",
+      "category": "git",
+      "description": "Create a new git branch.",
+      "params": {
+        "name": { "type": "string", "description": "Branch name.", "required": true },
+        "from": { "type": "string", "description": "Base branch or commit.", "required": false },
+        "checkout": { "type": "boolean", "description": "Checkout after creating.", "required": false }
+      },
+      "returns": {
+        "name": { "type": "string", "description": "Name of the created branch." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "checkout_branch",
+      "category": "git",
+      "description": "Switch to an existing branch.",
+      "params": {
+        "name": { "type": "string", "description": "Branch name.", "required": true }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether checkout succeeded." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "push_repo",
+      "category": "git",
+      "description": "Push commits to remote.",
+      "params": {
+        "remote": { "type": "string", "description": "Remote name.", "required": false },
+        "branch": { "type": "string", "description": "Branch to push.", "required": false },
+        "force": { "type": "boolean", "description": "Force push.", "required": false }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether push succeeded." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "pull_repo",
+      "category": "git",
+      "description": "Pull latest changes from remote.",
+      "params": {
+        "remote": { "type": "string", "description": "Remote name.", "required": false },
+        "branch": { "type": "string", "description": "Branch to pull.", "required": false }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether pull succeeded." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "get_git_status",
+      "category": "git",
+      "description": "Get current git status (staged, unstaged, untracked files).",
+      "params": {},
+      "returns": {
+        "staged": { "type": "array<string>", "description": "Staged file paths." },
+        "unstaged": { "type": "array<string>", "description": "Unstaged file paths." },
+        "untracked": { "type": "array<string>", "description": "Untracked file paths." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "get_git_log",
+      "category": "git",
+      "description": "Get commit history.",
+      "params": {
+        "limit": { "type": "number", "description": "Number of commits to return.", "required": false },
+        "branch": { "type": "string", "description": "Branch to get log for.", "required": false }
+      },
+      "returns": {
+        "commits": { "type": "array<object>", "description": "Commit history entries." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "run_command",
+      "category": "terminal",
+      "description": "Run a shell command in the project terminal.",
+      "params": {
+        "command": { "type": "string", "description": "Shell command to run.", "required": true },
+        "cwd": { "type": "string", "description": "Working directory.", "required": false },
+        "timeout": { "type": "number", "description": "Timeout in milliseconds.", "required": false }
+      },
+      "returns": {
+        "output": { "type": "string", "description": "Command output." },
+        "exitCode": { "type": "number", "description": "Exit code." }
+      },
+      "destructive": true,
+      "requires_confirmation": true
+    },
+    {
+      "name": "install_package",
+      "category": "terminal",
+      "description": "Install one or more packages via npm/yarn/pnpm.",
+      "params": {
+        "packages": { "type": "array<string>", "description": "Package names to install.", "required": true },
+        "dev": { "type": "boolean", "description": "Install as devDependency.", "required": false },
+        "manager": { "type": "string", "description": "Package manager (npm, yarn, pnpm, bun).", "required": false }
+      },
+      "returns": {
+        "installed": { "type": "array<string>", "description": "Installed package names." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "stop_process",
+      "category": "terminal",
+      "description": "Stop a running process by ID or name.",
+      "params": {
+        "processId": { "type": "string", "description": "Process ID to stop.", "required": false },
+        "name": { "type": "string", "description": "Process name to stop.", "required": false }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether the process was stopped." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "read_terminal_output",
+      "category": "terminal",
+      "description": "Read recent output from terminal or process logs.",
+      "params": {
+        "lines": { "type": "number", "description": "Number of lines to read.", "required": false },
+        "processId": { "type": "string", "description": "Specific process ID to read from.", "required": false }
+      },
+      "returns": {
+        "output": { "type": "string", "description": "Terminal output." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "start_preview",
+      "category": "preview",
+      "description": "Start the live preview dev server.",
+      "params": {
+        "port": { "type": "number", "description": "Port to run on.", "required": false },
+        "command": { "type": "string", "description": "Custom start command override.", "required": false }
+      },
+      "returns": {
+        "url": { "type": "string", "description": "Preview URL." },
+        "port": { "type": "number", "description": "Port the server is running on." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "stop_preview",
+      "category": "preview",
+      "description": "Stop the live preview server.",
+      "params": {},
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether the server was stopped." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "refresh_preview",
+      "category": "preview",
+      "description": "Force-refresh the preview window.",
+      "params": {},
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether the refresh was triggered." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "build_project",
+      "category": "preview",
+      "description": "Run the project build.",
+      "params": {
+        "command": { "type": "string", "description": "Custom build command.", "required": false },
+        "env": { "type": "string", "description": "Environment (development or production).", "required": false }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether the build succeeded." },
+        "output": { "type": "string", "description": "Build output." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "deploy_project",
+      "category": "preview",
+      "description": "Deploy the project to a hosting provider.",
+      "params": {
+        "provider": { "type": "string", "description": "Deployment provider (vercel, netlify, railway, fly).", "required": false },
+        "environment": { "type": "string", "description": "Target environment.", "required": false }
+      },
+      "returns": {
+        "url": { "type": "string", "description": "Deployed URL." },
+        "deploymentId": { "type": "string", "description": "Deployment ID." }
+      },
+      "destructive": false,
+      "requires_confirmation": true
+    },
+    {
+      "name": "rollback_deployment",
+      "category": "preview",
+      "description": "Roll back to a previous deployment.",
+      "params": {
+        "deploymentId": { "type": "string", "description": "Deployment ID to roll back to.", "required": false }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether the rollback succeeded." }
+      },
+      "destructive": true,
+      "requires_confirmation": true
+    },
+    {
+      "name": "set_viewport",
+      "category": "preview",
+      "description": "Set the preview viewport dimensions.",
+      "params": {
+        "width": { "type": "number", "description": "Viewport width in px.", "required": true },
+        "height": { "type": "number", "description": "Viewport height in px.", "required": false }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether viewport was set." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "capture_screenshot",
+      "category": "preview",
+      "description": "Take a screenshot of the current preview.",
+      "params": {
+        "path": { "type": "string", "description": "Output path for screenshot.", "required": false },
+        "fullPage": { "type": "boolean", "description": "Capture full scrollable page.", "required": false }
+      },
+      "returns": {
+        "path": { "type": "string", "description": "Path of the saved screenshot." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "get_errors",
+      "category": "diagnostics",
+      "description": "Get all current errors in the project.",
+      "params": {
+        "path": { "type": "string", "description": "Scope to specific file.", "required": false }
+      },
+      "returns": {
+        "errors": { "type": "array<object>", "description": "List of errors with file, line, message." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "get_warnings",
+      "category": "diagnostics",
+      "description": "Get all current warnings in the project.",
+      "params": {
+        "path": { "type": "string", "description": "Scope to specific file.", "required": false }
+      },
+      "returns": {
+        "warnings": { "type": "array<object>", "description": "List of warnings with file, line, message." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "run_typecheck",
+      "category": "diagnostics",
+      "description": "Run TypeScript type checking.",
+      "params": {
+        "strict": { "type": "boolean", "description": "Run in strict mode.", "required": false }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether typecheck passed." },
+        "errors": { "type": "array<object>", "description": "Type errors found." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "run_linter",
+      "category": "diagnostics",
+      "description": "Run the project linter (eslint, biome, etc.).",
+      "params": {
+        "path": { "type": "string", "description": "Path to lint.", "required": false },
+        "fix": { "type": "boolean", "description": "Auto-fix fixable issues.", "required": false }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether lint passed." },
+        "issues": { "type": "array<object>", "description": "Lint issues found." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "format_file",
+      "category": "diagnostics",
+      "description": "Format a file using the project formatter (prettier, biome, etc.).",
+      "params": {
+        "path": { "type": "string", "description": "File path to format.", "required": true }
+      },
+      "returns": {
+        "path": { "type": "string", "description": "Path of the formatted file." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "install_dependency",
+      "category": "dependencies",
+      "description": "Install a package dependency.",
+      "params": {
+        "name": { "type": "string", "description": "Package name.", "required": true },
+        "version": { "type": "string", "description": "Version constraint.", "required": false },
+        "dev": { "type": "boolean", "description": "Install as devDependency.", "required": false }
+      },
+      "returns": {
+        "name": { "type": "string", "description": "Installed package name." },
+        "version": { "type": "string", "description": "Installed version." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "remove_dependency",
+      "category": "dependencies",
+      "description": "Remove a package dependency.",
+      "params": {
+        "name": { "type": "string", "description": "Package name to remove.", "required": true }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether the package was removed." }
+      },
+      "destructive": true,
+      "requires_confirmation": false
+    },
+    {
+      "name": "update_dependency",
+      "category": "dependencies",
+      "description": "Update a package to a newer version.",
+      "params": {
+        "name": { "type": "string", "description": "Package name.", "required": true },
+        "version": { "type": "string", "description": "Target version.", "required": false }
+      },
+      "returns": {
+        "name": { "type": "string", "description": "Package name." },
+        "version": { "type": "string", "description": "New version." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "audit_dependencies",
+      "category": "dependencies",
+      "description": "Run a security audit on installed dependencies.",
+      "params": {
+        "fix": { "type": "boolean", "description": "Auto-fix vulnerabilities.", "required": false }
+      },
+      "returns": {
+        "vulnerabilities": { "type": "number", "description": "Number of vulnerabilities found." },
+        "report": { "type": "object", "description": "Full audit report." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "read_env_keys",
+      "category": "environment",
+      "description": "Read environment variable keys (not values) from .env.",
+      "params": {
+        "file": { "type": "string", "description": ".env file name.", "required": false }
+      },
+      "returns": {
+        "keys": { "type": "array<string>", "description": "List of environment variable names." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "set_env_key",
+      "category": "environment",
+      "description": "Set an environment variable in .env.",
+      "params": {
+        "key": { "type": "string", "description": "Variable name.", "required": true },
+        "value": { "type": "string", "description": "Variable value.", "required": true },
+        "file": { "type": "string", "description": ".env file to write to.", "required": false }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether the key was set." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "remove_env_key",
+      "category": "environment",
+      "description": "Remove an environment variable from .env.",
+      "params": {
+        "key": { "type": "string", "description": "Variable name to remove.", "required": true },
+        "file": { "type": "string", "description": ".env file.", "required": false }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether the key was removed." }
+      },
+      "destructive": true,
+      "requires_confirmation": false
+    },
+    {
+      "name": "run_tests",
+      "category": "testing",
+      "description": "Run all tests in the project.",
+      "params": {
+        "path": { "type": "string", "description": "Scope to specific test file or directory.", "required": false },
+        "watch": { "type": "boolean", "description": "Run in watch mode.", "required": false }
+      },
+      "returns": {
+        "passed": { "type": "number", "description": "Number of passing tests." },
+        "failed": { "type": "number", "description": "Number of failing tests." },
+        "output": { "type": "string", "description": "Test output." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "run_unit_test",
+      "category": "testing",
+      "description": "Run a specific unit test or test suite.",
+      "params": {
+        "path": { "type": "string", "description": "Test file path.", "required": true },
+        "name": { "type": "string", "description": "Test name or pattern.", "required": false }
+      },
+      "returns": {
+        "passed": { "type": "boolean", "description": "Whether the test passed." },
+        "output": { "type": "string", "description": "Test output." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "run_e2e_test",
+      "category": "testing",
+      "description": "Run end-to-end tests.",
+      "params": {
+        "suite": { "type": "string", "description": "Test suite name or file.", "required": false },
+        "headed": { "type": "boolean", "description": "Run with browser UI visible.", "required": false }
+      },
+      "returns": {
+        "passed": { "type": "number", "description": "Number of passing tests." },
+        "failed": { "type": "number", "description": "Number of failing tests." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "run_migration",
+      "category": "database",
+      "description": "Run pending database migrations.",
+      "params": {
+        "target": { "type": "string", "description": "Migration version to target.", "required": false }
+      },
+      "returns": {
+        "applied": { "type": "number", "description": "Number of migrations applied." }
+      },
+      "destructive": false,
+      "requires_confirmation": true
+    },
+    {
+      "name": "rollback_migration",
+      "category": "database",
+      "description": "Roll back the last database migration.",
+      "params": {
+        "steps": { "type": "number", "description": "Number of migrations to roll back.", "required": false }
+      },
+      "returns": {
+        "rolledBack": { "type": "number", "description": "Number of migrations rolled back." }
+      },
+      "destructive": true,
+      "requires_confirmation": true
+    },
+    {
+      "name": "seed_database",
+      "category": "database",
+      "description": "Run database seed scripts.",
+      "params": {
+        "file": { "type": "string", "description": "Seed file to run.", "required": false }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether seeding succeeded." }
+      },
+      "destructive": false,
+      "requires_confirmation": true
+    },
+    {
+      "name": "reset_database",
+      "category": "database",
+      "description": "Reset the database (drop, recreate, migrate, seed).",
+      "params": {
+        "withSeed": { "type": "boolean", "description": "Run seeds after reset.", "required": false }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether reset succeeded." }
+      },
+      "destructive": true,
+      "requires_confirmation": true
+    },
+    {
+      "name": "inspect_schema",
+      "category": "database",
+      "description": "Inspect the database schema.",
+      "params": {
+        "table": { "type": "string", "description": "Specific table to inspect.", "required": false }
+      },
+      "returns": {
+        "schema": { "type": "object", "description": "Schema definition." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "scan_secrets",
+      "category": "security",
+      "description": "Scan project files for accidentally committed secrets.",
+      "params": {
+        "path": { "type": "string", "description": "Path to scan.", "required": false }
+      },
+      "returns": {
+        "found": { "type": "number", "description": "Number of secrets found." },
+        "results": { "type": "array<object>", "description": "Scan results with file and line." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "scan_vulnerabilities",
+      "category": "security",
+      "description": "Scan for known security vulnerabilities in dependencies.",
+      "params": {},
+      "returns": {
+        "vulnerabilities": { "type": "number", "description": "Number of vulnerabilities." },
+        "report": { "type": "object", "description": "Full vulnerability report." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "redact_secret",
+      "category": "security",
+      "description": "Redact or replace a secret found in a file.",
+      "params": {
+        "path": { "type": "string", "description": "File containing the secret.", "required": true },
+        "pattern": { "type": "string", "description": "Pattern to redact.", "required": true },
+        "replacement": { "type": "string", "description": "Replacement value.", "required": false }
+      },
+      "returns": {
+        "path": { "type": "string", "description": "Path of the redacted file." }
+      },
+      "destructive": true,
+      "requires_confirmation": false
+    },
+    {
+      "name": "search_files",
+      "category": "search",
+      "description": "Search for files by name or glob pattern.",
+      "params": {
+        "pattern": { "type": "string", "description": "Filename or glob pattern.", "required": true },
+        "path": { "type": "string", "description": "Directory to search in.", "required": false }
+      },
+      "returns": {
+        "files": { "type": "array<string>", "description": "Matching file paths." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "search_text",
+      "category": "search",
+      "description": "Search for text content across project files.",
+      "params": {
+        "query": { "type": "string", "description": "Text or regex to search for.", "required": true },
+        "path": { "type": "string", "description": "Directory to search in.", "required": false },
+        "regex": { "type": "boolean", "description": "Treat query as regex.", "required": false }
+      },
+      "returns": {
+        "matches": { "type": "array<object>", "description": "Matches with file, line, context." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "search_symbols",
+      "category": "search",
+      "description": "Search for code symbols (functions, classes, variables).",
+      "params": {
+        "query": { "type": "string", "description": "Symbol name or pattern.", "required": true }
+      },
+      "returns": {
+        "symbols": { "type": "array<object>", "description": "Matching symbols with location." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "find_references",
+      "category": "search",
+      "description": "Find all references to a symbol.",
+      "params": {
+        "path": { "type": "string", "description": "File containing the symbol.", "required": true },
+        "line": { "type": "number", "description": "Line number of the symbol.", "required": true },
+        "column": { "type": "number", "description": "Column of the symbol.", "required": true }
+      },
+      "returns": {
+        "references": { "type": "array<object>", "description": "All reference locations." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "rename_symbol",
+      "category": "refactor",
+      "description": "Rename a symbol across the entire codebase.",
+      "params": {
+        "path": { "type": "string", "description": "File containing the symbol.", "required": true },
+        "line": { "type": "number", "description": "Line of the symbol.", "required": true },
+        "column": { "type": "number", "description": "Column of the symbol.", "required": true },
+        "newName": { "type": "string", "description": "New symbol name.", "required": true }
+      },
+      "returns": {
+        "changed": { "type": "number", "description": "Number of files changed." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "extract_component",
+      "category": "refactor",
+      "description": "Extract JSX into a new component file.",
+      "params": {
+        "path": { "type": "string", "description": "Source file.", "required": true },
+        "startLine": { "type": "number", "description": "Start line of selection.", "required": true },
+        "endLine": { "type": "number", "description": "End line of selection.", "required": true },
+        "componentName": { "type": "string", "description": "Name for the new component.", "required": true },
+        "outputPath": { "type": "string", "description": "Output file path.", "required": false }
+      },
+      "returns": {
+        "path": { "type": "string", "description": "Path of the created component file." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "extract_function",
+      "category": "refactor",
+      "description": "Extract selected code into a new function.",
+      "params": {
+        "path": { "type": "string", "description": "Source file.", "required": true },
+        "startLine": { "type": "number", "description": "Start line of selection.", "required": true },
+        "endLine": { "type": "number", "description": "End line of selection.", "required": true },
+        "functionName": { "type": "string", "description": "Name for the extracted function.", "required": true }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether extraction succeeded." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "explain_code",
+      "category": "refactor",
+      "description": "Generate a natural language explanation of code.",
+      "params": {
+        "path": { "type": "string", "description": "File path.", "required": true },
+        "startLine": { "type": "number", "description": "Start line.", "required": false },
+        "endLine": { "type": "number", "description": "End line.", "required": false }
+      },
+      "returns": {
+        "explanation": { "type": "string", "description": "Natural language explanation." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "add_comment",
+      "category": "collaboration",
+      "description": "Add a code comment or review note.",
+      "params": {
+        "path": { "type": "string", "description": "File path.", "required": true },
+        "line": { "type": "number", "description": "Line to comment on.", "required": true },
+        "content": { "type": "string", "description": "Comment text.", "required": true }
+      },
+      "returns": {
+        "commentId": { "type": "string", "description": "ID of the created comment." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "create_checkpoint",
+      "category": "collaboration",
+      "description": "Create a named checkpoint snapshot of the current project state.",
+      "params": {
+        "name": { "type": "string", "description": "Checkpoint name.", "required": true },
+        "description": { "type": "string", "description": "Checkpoint description.", "required": false }
+      },
+      "returns": {
+        "checkpointId": { "type": "string", "description": "ID of the created checkpoint." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "list_templates",
+      "category": "scaffold",
+      "description": "List available project templates with their metadata.",
+      "params": {
+        "category": { "type": "string", "description": "Filter by category (e.g. nextjs, react, api, saas).", "required": false },
+        "free": { "type": "boolean", "description": "Only show free templates.", "required": false }
+      },
+      "returns": {
+        "templates": { "type": "array<object>", "description": "Available templates." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "preview_template",
+      "category": "scaffold",
+      "description": "Preview the file tree a template would generate without creating any files.",
+      "params": {
+        "templateId": { "type": "string", "description": "Template identifier to preview.", "required": true },
+        "variables": { "type": "object", "description": "Template variable overrides.", "required": false }
+      },
+      "returns": {
+        "tree": { "type": "array<object>", "description": "File tree the template would generate." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "scaffold_from_template",
+      "category": "scaffold",
+      "description": "Generate a full project from a predefined template — deterministic, instant, consistent.",
+      "params": {
+        "templateId": { "type": "string", "description": "Template identifier.", "required": true },
+        "projectName": { "type": "string", "description": "Name for the new project.", "required": false },
+        "variables": { "type": "object", "description": "Variable overrides (e.g. appName, dbType).", "required": false },
+        "targetPath": { "type": "string", "description": "Output directory path.", "required": false }
+      },
+      "returns": {
+        "created": { "type": "array<string>", "description": "List of created file paths." },
+        "projectId": { "type": "string", "description": "ID of the scaffolded project." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "create_template",
+      "category": "scaffold",
+      "description": "Save the current project state as a reusable template.",
+      "params": {
+        "name": { "type": "string", "description": "Template name.", "required": true },
+        "description": { "type": "string", "description": "What this template is for.", "required": false },
+        "category": { "type": "string", "description": "Template category.", "required": false },
+        "excludePaths": { "type": "array<string>", "description": "Paths to exclude (e.g. node_modules, .env).", "required": false }
+      },
+      "returns": {
+        "templateId": { "type": "string", "description": "ID of the created template." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "apply_template_layer",
+      "category": "scaffold",
+      "description": "Apply an additive template layer to an existing project (e.g. add auth, add payments).",
+      "params": {
+        "templateId": { "type": "string", "description": "Layer template identifier.", "required": true },
+        "merge": { "type": "boolean", "description": "Merge with existing files rather than overwrite.", "required": false },
+        "variables": { "type": "object", "description": "Variable overrides for the layer.", "required": false }
+      },
+      "returns": {
+        "applied": { "type": "array<string>", "description": "Files created or modified." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "publish_template",
+      "category": "scaffold",
+      "description": "Publish a local template to the OpenVerb template registry.",
+      "params": {
+        "templateId": { "type": "string", "description": "Local template ID to publish.", "required": true },
+        "visibility": { "type": "string", "description": "Template visibility (public, private, team).", "required": false }
+      },
+      "returns": {
+        "url": { "type": "string", "description": "Registry URL for the published template." }
+      },
+      "destructive": false,
+      "requires_confirmation": true
+    },
+    {
+      "name": "emit_receipt",
+      "category": "audit",
+      "description": "Emit an action receipt to the audit log.",
+      "params": {
+        "verb": { "type": "string", "description": "Verb that was executed.", "required": true },
+        "status": { "type": "string", "description": "Execution status.", "required": true },
+        "result": { "type": "object", "description": "Result data.", "required": false }
+      },
+      "returns": {
+        "receiptId": { "type": "string", "description": "ID of the audit receipt." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "list_action_history",
+      "category": "audit",
+      "description": "List recent verb executions in the audit log.",
+      "params": {
+        "limit": { "type": "number", "description": "Number of entries to return.", "required": false },
+        "verb": { "type": "string", "description": "Filter by verb name.", "required": false }
+      },
+      "returns": {
+        "entries": { "type": "array<object>", "description": "Audit log entries." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "undo_action",
+      "category": "audit",
+      "description": "Undo the last reversible action.",
+      "params": {
+        "actionId": { "type": "string", "description": "Specific action ID to undo.", "required": false }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether the action was undone." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    },
+    {
+      "name": "redo_action",
+      "category": "audit",
+      "description": "Redo a previously undone action.",
+      "params": {
+        "actionId": { "type": "string", "description": "Specific action ID to redo.", "required": false }
+      },
+      "returns": {
+        "success": { "type": "boolean", "description": "Whether the action was redone." }
+      },
+      "destructive": false,
+      "requires_confirmation": false
+    }
+  ]
+}

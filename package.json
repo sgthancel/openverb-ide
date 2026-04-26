@@ -1,0 +1,74 @@
+{
+  "name": "@openverb/ide",
+  "version": "0.1.0",
+  "description": "The OpenVerb verb library for AI-native IDEs and coding environments. 118 verbs across 18 categories — file, editor, git, terminal, preview, scaffold, and more.",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "types": "./dist/index.d.ts"
+    },
+    "./library": {
+      "import": "./dist/library.js",
+      "require": "./dist/library.cjs",
+      "types": "./dist/library.d.ts"
+    },
+    "./executor": {
+      "import": "./dist/executor.js",
+      "require": "./dist/executor.cjs",
+      "types": "./dist/executor.d.ts"
+    },
+    "./policy": {
+      "import": "./dist/policy.js",
+      "require": "./dist/policy.cjs",
+      "types": "./dist/policy.d.ts"
+    },
+    "./prompt": {
+      "import": "./dist/prompt.js",
+      "require": "./dist/prompt.cjs",
+      "types": "./dist/prompt.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "openverb.ide.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "openverb",
+    "ide",
+    "ai",
+    "agent",
+    "protocol",
+    "coding",
+    "editor",
+    "verbs",
+    "actions"
+  ],
+  "author": "",
+  "license": "MIT",
+  "peerDependencies": {
+    "openverb": "^0.1.0"
+  },
+  "devDependencies": {
+    "openverb": "^0.1.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sgthancel/openverb-ide.git"
+  }
+}
